@@ -1,0 +1,80 @@
+I want to build a Laravel-based devblog system that uses Markdown files for posts and stores images outside Git. I want a single admin (myself) using Filament PHP to manage categories and tech categories (configure colors/icons, backup/restore JSON), but posts are read-only in the admin. Users can sign in via GitHub only, like and bookmark posts, and comment via GitHub Discussions (giscus). The system should also track views and time spent on posts.
+
+Workflow Requirements:
+Markdown Storage
+Will add new post in markdown format using obsidian along with frontmatter that includes YAML frontmatter: title, slug, tags, categories, tech categories, excerpt, published date.All of this will be stored locally.
+The location of the markdown files are in the project storage  /content with post and another folder for images 
+The Images from the post are stored in /images/blog (NOT tracked in Git).
+
+The next step by me is to run the upload command which can be done with bash . where it will start uploading the images first(only the ones newly added)
+A Image Manifest JSON tracks last modification time of when was the last sync and the images added date. the recently added date appears to the top
+a bash script will run to decide which image will be needed to be pushed to the hosting via ftp. it should arrange the files according to recently added check the last sync time form the manifest and check the last image that was pushed and then push and update till all the files have be pushed or put all the new images and added time to a temp location and once all the images have been uploaded write only once to the file and then update the last sync time.
+the bash script can be triggered once the.
+
+Then i want the bash script to start commiting the posts with the commit message being the date and time. once done it will trigger the sync Trigger 
+Posts are committed and pushed to GitHub/GitLab.
+
+Sync Trigger
+Git webhook triggers Laravel blog:sync command:
+Pulls latest .md files from the git repo
+Detects changed/added posts
+Parses YAML + Markdown
+Converts Markdown to HTML (league/commonmark)
+Updates DB (posts, categories, tech categories, tags)
+Updates analytics counts (views, likes, bookmarks, comments) if necessary
+
+Database Schema
+posts: title, slug, content_md, content_html, excerpt, published_at, reading_time, difficulty, cover_image, source_path, source_sha, views_count, likes_count, bookmarks_count, comments_count
+categories: name, slug, color, icon, description
+tech_categories: name, slug, color, icon
+tags: name, slug
+Pivot tables: post_tag, post_tech_category
+users: GitHub OAuth only, is_admin
+Analytics tables: post_views, post_daily_metrics
+Social tables: post_likes, post_bookmarks
+Image sync table: image_sync_state (optional DB backup of manifest pointer)
+Frontend
+API endpoints to fetch pre-rendered HTML with tags/categories for filtering
+Display likes, bookmarks, comments count
+Analytics JS tracks views and time spent
+Related posts after reading (same category + overlapping tech)
+Images load from CDN
+Comments via GitHub Discussions (giscus)
+Admin (Filament PHP)
+Only one admin: myself
+Posts: read-only, display stats (views, likes, bookmarks, comments)
+Categories/Tech categories: configurable (colors/icons), JSON backup/restore
+Disable post deletion, editing, creation in admin
+Header actions for exporting/importing categories/tech as JSON
+Auth & Social
+GitHub OAuth login only
+Users can like/bookmark posts
+Comments via GitHub Discussions (mapped to posts)
+Analytics
+Track views and time spent per user/session
+Aggregate daily metrics
+Prevent double-counting using IP hash + session ID
+Performance
+Pre-render HTML
+Eager load relationships
+Optional Redis caching
+Indexed DB fields for fast filtering
+Deliverables
+Step-by-step setup plan
+Migrations for all tables
+Models with relationships
+Blog sync Artisan command
+Image manifest uploader
+Webhook controllers for Git push and GitHub discussions
+Frontend API controller for posts (filters, search)
+Social controller for likes/bookmarks
+Analytics API controller
+Filament resources: Posts (read-only), Categories, TechCategories (configurable, JSON backup/restore)
+JS snippet for frontend views/time spent tracking
+Seeding for initial categories (Tutorial, Article, Snippet, News) with colors/icons
+All code commented
+Optional Enhancements
+Related posts logic based on category + overlapping tech
+Difficulty levels for posts (beginner/intermediate/advanced)
+Cover image CDN path resolution
+Safe mode in CommonMark or HTML sanitizer

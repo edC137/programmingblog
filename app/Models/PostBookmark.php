@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PostBookmark extends Model
+{
+    protected $fillable = ['post_id','user_id'];
+    public $timestamps = false; // we only stored created_at
+    const CREATED_AT = 'created_at';
+
+    public function post() { return $this->belongsTo(Post::class); }
+    public function user() { return $this->belongsTo(User::class); }
+}
